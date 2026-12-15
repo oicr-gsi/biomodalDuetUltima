@@ -70,6 +70,7 @@ Parameter|Value|Default|Description
 `runDuet.bwaMem2Memory`|Int|40|Memory in GB for BWA_MEM2, set independently of maxMemory. bwa-mem2 loads its whole index into memory (~16GB) regardless of input size, so it needs more than the other steps and is killed if given less.
 `runDuet.dedupMemory`|Int|40|Memory in GB for the deduplication steps, set independently of maxMemory. The pipeline requests 128GB but the step is I/O-bound and uses far less, so the default request restricts it to large nodes for no benefit.
 `runDuet.maxTime`|Int|48|Wall-time limit in hours applied to every Nextflow process. Distinct from timeout, which bounds the head task.
+`runDuet.processScratch`|String|"false"|Nextflow scratch directive for every process: false, true to use the node's temporary directory, or a quoted path. Running a process in node-local storage keeps its intermediate writes off the shared filesystem, which matters where that filesystem is backed by object storage. Nextflow copies the declared outputs back when the process ends, so only those cross the network. Defaults to false because the gain depends on the node having local storage worth using, and staging inputs in costs a copy before any work starts.
 `runDuet.processMaxRetries`|Int|8|How many times a Nextflow process is resubmitted after failing. Matters most for a failure the task did not cause: a task killed along with the node under it, or refused because the scheduler was briefly unreachable, reports NO exit status, and the shipped policy tests only for particular statuses, so that case falls through to terminate and one lost task ends every parallel branch. Where nodes are created on demand, and where the scheduler is restarted for maintenance, that is routine rather than bad luck. Attempts back off by minutes, so the default spans roughly forty of them -- long enough to outlast a scheduler restart. Set 0 to restore the shipped behaviour.
 `runDuet.splitReadsPreResolution`|Int|-1|If >0, the pipeline splits the input into chunks of this many reads (seqkit) and runs PRELUDE per chunk in PARALLEL (converting CRAM->FASTQ first), merging before dedup. Essential for very large Ultima samples (~2.3B reads) where a single serial PRELUDE would exceed the wall-time limit. E.g. 285000000 -> ~8 chunks for a 2.3B-read sample. ONLY works with a single input CRAM (one lane) -- do not combine with multiple crams. Default -1 (off).
 `runDuet.gvcfScatterCount`|Int|20|Number of genomic intervals to scatter GATK variant calling across (SPLIT_INTERVALS -> per-interval HAPLOTYPE_CALLER/GENOMICS_DB_IMPORT, run in parallel). Increase for more variant-calling parallelism on large genomes/samples. Default 20 (pipeline default).
@@ -429,6 +430,7 @@ NFEOF
 process {
     containerOptions = '--env NUMBA_CACHE_DIR=/tmp/numba_cache'
     time             = '~{maxTime}h'
+    scratch          = ~{processScratch}
 }
 NFEOF
 

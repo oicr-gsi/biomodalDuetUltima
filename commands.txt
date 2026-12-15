@@ -324,6 +324,7 @@ NFEOF
 process {
     containerOptions = '--env NUMBA_CACHE_DIR=/tmp/numba_cache'
     time             = '~{maxTime}h'
+    scratch          = ~{processScratch}
 }
 NFEOF
 
