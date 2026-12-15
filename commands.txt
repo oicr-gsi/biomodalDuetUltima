@@ -780,6 +780,7 @@ SHIMEOF
             --additional-params prelude.mean_quality_R1=~{meanQualityR1} \
             --additional-params prelude.mean_quality_R2=~{meanQualityR2} \
             --additional-params prelude.mask_end_cs=~{maskEndCs} \
+            --additional-params publish_by_default.prelude=~{publishResolvedFastqs} \
             --additional-params call_germline_variants=~{callGermlineVariants} \
             --additional-params variant_caller="~{variantCaller}" \
             --mode ~{mode}
