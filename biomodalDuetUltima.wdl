@@ -322,7 +322,7 @@ task runDuet {
         Int meanQualityR2 = 15
         Int maskEndCs  = 5
         Boolean callGermlineVariants = false
-        Boolean publishResolvedFastqs = false
+        Boolean publishIntermediateFastqs = false
         String variantCaller = "deepvariant"
         Int maxCpus = 16
         Int maxMemory = 64
@@ -362,7 +362,7 @@ task runDuet {
         meanQualityR2: "prelude.mean_quality_R2: minimum mean quality below which an R2 read is discarded"
         maskEndCs: "prelude.mask_end_cs: mask Cs in the last n bases at the tail of reads to improve methylation-calling sensitivity"
         callGermlineVariants: "Whether to run germline variant calling at all. Defaults to FALSE, unlike the pipeline itself, so a methylation run does not pay for calls it was not asked for. The DeepVariant path runs as ONE unscattered process taking --num_shards from its cpus, and no GPU is requested anywhere in the pipeline, so on a deeply sequenced sample it can dominate the run and push the whole workflow past its wall-time limit -- which loses the methylation outputs too, since those are only collected once the pipeline returns."
-        publishResolvedFastqs: "Whether to copy each lane's resolved FASTQ into the diagnostics directory. Defaults to FALSE, unlike the pipeline itself. These are per-lane intermediates, not results: together they approach the size of the input, and copying them can exhaust whatever staging the filesystem uses for large writes. Set TRUE only when diagnosing read resolution."
+        publishIntermediateFastqs: "Whether to copy the pipeline's per-lane intermediate FASTQs into its diagnostics directory. Defaults to FALSE, unlike the pipeline itself, which publishes three sets of them. They are intermediates, not results: together they can exceed the size of the input, and copying them can exhaust whatever staging the filesystem uses for large writes. Set TRUE only when diagnosing read resolution."
         variantCaller: "Germline variant caller: deepvariant (Ultima-trained model), gatk, or both"
         maxCpus: "Cap on per-process cpus for the heavy pipeline steps, which request 32-96 by default. Lower it so those steps fit the nodes available on your cluster."
         maxMemory: "Cap (GB) on per-process memory for the heavy pipeline steps, which request 32-64GB by default. Only reduces, so the default 64 is a no-op; lower it to fit smaller nodes. Does not apply to BWA_MEM2 or the dedup steps, which have their own settings."
@@ -1101,7 +1101,9 @@ SHIMEOF
             --additional-params prelude.mean_quality_R1=~{meanQualityR1} \
             --additional-params prelude.mean_quality_R2=~{meanQualityR2} \
             --additional-params prelude.mask_end_cs=~{maskEndCs} \
-            --additional-params publish_by_default.prelude=~{publishResolvedFastqs} \
+            --additional-params publish_by_default.prelude=~{publishIntermediateFastqs} \
+            --additional-params publish_by_default.biomodal_collapse=~{publishIntermediateFastqs} \
+            --additional-params publish_by_default.inline_umis=~{publishIntermediateFastqs} \
             --additional-params call_germline_variants=~{callGermlineVariants} \
             --additional-params variant_caller="~{variantCaller}" \
             --mode ~{mode}
